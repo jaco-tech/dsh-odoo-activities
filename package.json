@@ -1,0 +1,53 @@
+{
+  "name": "@jaco-tech/dsh-odoo-activities",
+  "description": "Odoo activities for the DeepSeek Harness. 0.1.0: ?session=<id> deep links in the DSH web UI.",
+  "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaco-tech/dsh-odoo-activities.git"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "lib/deep-link.js"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "odoo",
+    "cordis-plugin"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.2.3-0"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh": "0.2.2-rc.5"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
