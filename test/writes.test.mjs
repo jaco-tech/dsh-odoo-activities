@@ -34,6 +34,7 @@ function harness({ approvalOutcome = "allowed-once", hasApproval = true, search 
       if (model === "mail.message" && method === "search_read") return search.note ?? [];
       if (model === "mail.activity" && method === "read") return activityRows;
       if (model === "mail.activity" && method === "search_read") return search.schedule ?? [];
+      if (model === "ir.model" && method === "search_read") return search.model === undefined ? [{ id: 99 }] : search.model;
       if (model === "mail.activity" && method === "create") return [createId];
       if (model === "mail.activity" && method === "action_feedback") return feedbackId;
       if (method === "message_post") return [messageId];
@@ -89,7 +90,7 @@ test("odoo_log_note asks approval before posting and marks the note", async () =
   assert.equal(post.params.subtype_xmlid, "mail.mt_note");
   assert.match(post.params.body, /&lt;script&gt;&amp;bye<br>second line/);
   assert.match(post.params.body, new RegExp(ASSISTANT_MARKER));
-  assert.match(post.params.body, /<span data-assistant-write="assistant-write:s1:c1">🤖 via assistant<\/span>/);
+  assert.match(post.params.body, /<span data-id="assistant-write:s1:c1">🤖 via assistant<\/span>/);
   assert.doesNotMatch(post.params.body, /<!--/, "comments are stripped by Odoo's sanitizer");
 });
 
@@ -188,7 +189,8 @@ test("odoo_schedule_activity creates once, with the marker and current user", as
   assert.ok(sequence.indexOf("approval") < sequence.indexOf("call:mail.activity/create"));
   const create = calls.find((call) => call.method === "create");
   const vals = create.params.vals_list[0];
-  assert.equal(vals.res_model, "crm.lead");
+  assert.equal(vals.res_model_id, 99);
+  assert.equal("res_model" in vals, false);
   assert.equal(vals.res_id, 42);
   assert.equal(vals.summary, "Follow up");
   assert.equal(vals.date_deadline, "2026-12-20");
@@ -211,6 +213,16 @@ test("odoo_schedule_activity returns an identical open activity instead of dupli
     date_deadline: "2026-12-20",
   }, exec());
   assert.deepEqual(result, { status: "already_scheduled", id: 321 });
+  assert.equal(approvalCalls.length, 0);
+  assert.equal(calls.some((call) => call.method === "create"), false);
+});
+
+test("odoo_schedule_activity refuses an unknown ir.model before asking approval", async () => {
+  const { tools, calls, approvalCalls } = harness({ search: { model: [] } });
+  await assert.rejects(
+    () => tools.odoo_schedule_activity.execute({ model: "crm.lead", res_id: 42, summary: "x", date_deadline: "2026-12-20" }, exec()),
+    /Odoo model crm\.lead not found in ir\.model/,
+  );
   assert.equal(approvalCalls.length, 0);
   assert.equal(calls.some((call) => call.method === "create"), false);
 });
