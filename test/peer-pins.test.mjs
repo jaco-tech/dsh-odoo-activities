@@ -18,7 +18,7 @@ for (const [name, spec] of Object.entries(pkg.peerDependencies ?? {})) {
   });
 }
 
-test("cordis is the one framework peer and matches DSH 0.2.2-rc.5", () => {
-  assert.equal(pkg.peerDependencies["@deepseek-ai/cordis"], "~4.1.0");
-  assert.equal(pkg.devDependencies["@deepseek-ai/dsh"], "0.2.2-rc.5");
+test("cordis is the one framework peer and matches DSH 0.3.0-rc.2", () => {
+  assert.equal(pkg.peerDependencies["@deepseek-ai/cordis"], "~4.2.0");
+  assert.equal(pkg.devDependencies["@deepseek-ai/dsh"], "0.3.0-rc.2");
 });
