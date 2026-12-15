@@ -181,3 +181,39 @@ test("client keeps the hash and refuses a repeated parameter", () => {
   assert.deepEqual(b.calls.opened, []);
   assert.equal(b.calls.replaced[0].url, BASE);
 });
+
+/** A fake `ctx.uiWorkspace.selection` (persisted store of { sessionId }). */
+function fakeSelection(sessionId) {
+  const subs = new Set();
+  let state = { sessionId };
+  return {
+    getSnapshot: () => state,
+    subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); },
+    set(id) { state = { sessionId: id }; for (const fn of [...subs]) fn(); },
+    get subscribers() { return subs.size; },
+  };
+}
+
+test("client re-opens the target when DSH's restore puts the previous session back (0.3.0-rc.2 race)", () => {
+  const selection = fakeSelection("old-session");
+  const { exports, ctx, calls, fireTimers } = loadClient(`${BASE}?session=odoo-example.thing-7`, { list: fakeList(row("old-session", "odoo-example.thing-7")) });
+  ctx.uiWorkspace.selection = selection;
+  exports.apply(ctx);
+  assert.deepEqual(calls.opened, ["odoo-example.thing-7"]);
+  selection.set("old-session"); // the async restore lands after our navigation
+  assert.deepEqual(calls.opened, ["odoo-example.thing-7"], "waits for the restore to settle");
+  fireTimers();
+  assert.deepEqual(calls.opened, ["odoo-example.thing-7", "odoo-example.thing-7"]);
+  assert.equal(selection.subscribers, 0, "stops watching after the re-open");
+});
+
+test("client leaves the selection alone when the user picks another session", () => {
+  const selection = fakeSelection("old-session");
+  const { exports, ctx, calls, fireTimers } = loadClient(`${BASE}?session=odoo-example.thing-7`, { list: fakeList(row("old-session", "odoo-example.thing-7", "third")) });
+  ctx.uiWorkspace.selection = selection;
+  exports.apply(ctx);
+  selection.set("third");
+  fireTimers(); // the watch window ends
+  assert.deepEqual(calls.opened, ["odoo-example.thing-7"]);
+  assert.equal(selection.subscribers, 0, "watch window closed");
+});
