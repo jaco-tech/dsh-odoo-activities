@@ -2,7 +2,7 @@
 
 A [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) (DSH) plugin that links a personal assistant to Odoo activities and chatter.
 
-**Status: 0.3.1.** It adds:
+**Status: 0.3.2.** It adds:
 
 - **`?session=<id>` deep links** in the DSH web UI. The DSH 0.3.0-rc.2 web client never reads a `session` query parameter. This plugin's browser half reads it once at page load and opens that session through the workspace UI's own navigation (`ctx.uiWorkspace.openSession`). It then removes the parameter from the address bar.
 - **`/todo [week | <model>]`**: lists the user's Odoo activities that are overdue or due today (through odoo-proxy, using the user's own credentials file). `week` widens the window to the next seven days; `<model>` filters by model (e.g. `/todo crm.lead`). In an `odoo-<model>-<id>` record session, the record's open activities (anyone's) are listed too.
