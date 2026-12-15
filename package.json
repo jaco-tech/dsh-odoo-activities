@@ -1,7 +1,7 @@
 {
   "name": "@jaco-tech/dsh-odoo-activities",
-  "description": "Odoo activities for the DeepSeek Harness. 0.3.0: ?session=<id> deep links in the DSH web UI.",
-  "version": "0.3.0",
+  "description": "Odoo activities for the DeepSeek Harness: ?session= deep links, /todo, a session-start digest and confirmed Odoo writes.",
+  "version": "0.3.1",
   "publishConfig": {
     "access": "public"
   },
@@ -19,7 +19,10 @@
   "files": [
     "lib/index.js",
     "lib/client.js",
-    "lib/deep-link.js"
+    "lib/deep-link.js",
+    "lib/odoo.js",
+    "lib/activities.js",
+    "lib/writes.js"
   ],
   "license": "MIT",
   "keywords": [
@@ -49,5 +52,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.0"
   }
 }
