@@ -1,7 +1,7 @@
 {
   "name": "@jaco-tech/dsh-odoo-activities",
   "description": "Odoo activities for the DeepSeek Harness. 0.1.0: ?session=<id> deep links in the DSH web UI.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publishConfig": {
     "access": "public"
   },
