@@ -26,9 +26,11 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  # Publishes via npm Trusted Publishing (OIDC): no NPM_TOKEN secret. The npm
-  # package must list this repo, workflow file ci.yml and environment
-  # npm-release as its trusted publisher. Requires npm >= 11.5.1.
+  # Stages the release via npm Trusted Publishing (OIDC): no NPM_TOKEN secret.
+  # The npm package must list this repo, workflow file ci.yml and environment
+  # npm-release as its trusted publisher with "Allow npm publish" UNCHECKED
+  # (stage-only). The version goes live only after a maintainer approves it
+  # with 2FA on npmjs.com (npm stage approve). Requires npm >= 11.15.0.
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build]
@@ -52,4 +54,4 @@ jobs:
       - run: npm install -g npm@11.21.2 --ignore-scripts
       - name: Tag must equal the package version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm publish --access public --provenance --ignore-scripts
+      - run: npm stage publish --access public --provenance --ignore-scripts
